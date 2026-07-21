@@ -598,6 +598,7 @@ function openChat() {
 
         document.getElementById('start-btn').addEventListener('click', startSearch);
         document.getElementById('cancel-btn').addEventListener('click', goHome);
+        document.getElementById('send-btn').addEventListener('click', sendMessage);
 document.getElementById('disconnect-btn').addEventListener('click', () => {
 
     socket.emit("disconnect-chat");
