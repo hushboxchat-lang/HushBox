@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HushBox</title>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-deep: #0a0a0f;
+            --bg-mid: #12121a;
+            --bg-surface: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #e8eaed;
+            --text-muted: #9ca3af;
+            --text-dim: #6b7280;
+            --green: #22c55e;
+            --green-dark: #16a34a;
+            --radius: 16px;
+            --radius-sm: 12px;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background:
+                radial-gradient(ellipse 80% 60% at 50% -10%, rgba(34, 197, 94, 0.08), transparent),
+                linear-gradient(145deg, var(--bg-deep) 0%, var(--bg-mid) 50%, #0d1117 100%);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .container.is-chat {
+            max-width: 480px;
+        }
+
+        .screen {
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.45),
+                inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(16px);
+            text-align: center;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            box-shadow: 0 4px 16px rgba(34, 197, 94, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.85rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            background: linear-gradient(180deg, #fff 0%, #b4b8c0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .brand-compact .brand-title {
+            font-size: 1.4rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 2rem;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .field {
+            text-align: left;
+            margin-bottom: 1.25rem;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            font-size: 0.95rem;
+            font-family: inherit;
+            color: var(--text);
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]::placeholder {
+            color: var(--text-dim);
+        }
+
+        input[type="text"]:focus {
+            border-color: rgba(34, 197, 94, 0.5);
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 0.9rem 1.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: inherit;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            border: none;
+            transition: transform 0.15s, filter 0.15s, background 0.15s, border-color 0.15s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            color: #fff;
+            background: linear-gradient(180deg, var(--green) 0%, var(--green-dark) 100%);
+            box-shadow: 0 4px 16px rgba(34, 197, 94, 0.35);
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.07);
+        }
+
+        .btn-ghost {
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 1.5rem;
+        }
+
+        .btn-ghost:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-secondary {
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-secondary:hover {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-danger {
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.22);
+        }
+
+        .btn-danger:hover {
+            color: #fecaca;
+            background: rgba(239, 68, 68, 0.16);
+        }
+
+        .hint {
+            margin-top: 1.25rem;
+            font-size: 0.72rem;
+            color: var(--text-dim);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Searching */
+        .searching-body {
+            padding: 1rem 0 0.5rem;
+        }
+
+        .spinner {
+            width: 44px;
+            height: 44px;
+            margin: 1.75rem auto;
+            border: 3px solid rgba(255, 255, 255, 0.08);
+            border-top-color: var(--green);
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .searching-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* Chat */
+        .chat-card {
+            padding: 0;
+            overflow: hidden;
+            text-align: left;
+        }
+
+        .chat-header {
+            padding: 1.15rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .chat-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 0.35rem;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--green);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.55);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+
+        .chat-messages {
+            height: 340px;
+            overflow-y: auto;
+            padding: 1.15rem 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            background: rgba(0, 0, 0, 0.22);
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 3px;
+        }
+
+        .message {
+            max-width: 82%;
+            padding: 0.6rem 0.85rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            line-height: 1.45;
+        }
+
+        .message-stranger {
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .message-you {
+            align-self: flex-end;
+            background: rgba(34, 197, 94, 0.14);
+            border: 1px solid rgba(34, 197, 94, 0.22);
+        }
+
+        .message-sender {
+            display: block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.2rem;
+            color: var(--text-muted);
+        }
+
+        .message-you .message-sender {
+            color: #4ade80;
+        }
+
+        .chat-footer {
+            padding: 1rem 1.25rem 1.15rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 0.55rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .chat-input-row input {
+            flex: 1;
+        }
+
+        .btn-send {
+            width: auto;
+            padding: 0.85rem 1.15rem;
+            white-space: nowrap;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 0.55rem;
+        }
+
+        .chat-actions .btn {
+            flex: 1;
+            padding: 0.72rem 0.75rem;
+            font-size: 0.82rem;
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 2rem 1.25rem;
+                border-radius: var(--radius);
+            }
+
+            .chat-card {
+                padding: 0;
+            }
+
+            .brand-title {
+                font-size: 1.6rem;
+            }
+
+            .brand-icon {
+                width: 36px;
+                height: 36px;
+                font-size: 1.1rem;
+            }
+
+            .chat-messages {
+                height: 300px;
+            }
+
+            .chat-input-row {
+                flex-direction: column;
+            }
+
+            .btn-send {
+                width: 100%;
+            }
+
+            .chat-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="container">
+
+        <!-- Homepage -->
+        <div class="card screen" id="homepage">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">💬</div>
+                <h1 class="brand-title">HushBox</h1>
+            </div>
+
+            <p class="subtitle">Anonymous Conversations. Meet Strangers Worldwide.</p>
+
+            <div class="field">
+                <label for="interests">Your interests</label>
+                <input type="text" id="interests" placeholder="e.g. music, gaming, travel">
+            </div>
+
+            <button type="button" class="btn btn-primary" id="start-btn">Start Chat</button>
+            <p class="hint">No sign-up required · Stay anonymous</p>
+        </div>
+
+        <!-- Searching -->
+        <div class="card screen hidden" id="searching">
+            <div class="brand brand-compact">
+                <div class="brand-icon" aria-hidden="true">💬</div>
+                <h1 class="brand-title">HushBox</h1>
+            </div>
+
+            <div class="searching-body">
+                <div class="spinner" aria-hidden="true"></div>
+                <p class="searching-text">Searching for Stranger...</p>
+            </div>
+
+            <button type="button" class="btn btn-ghost" id="cancel-btn">Cancel</button>
+        </div>
+
+        <!-- Chat -->
+        <div class="card chat-card screen hidden" id="chat">
+            <div class="chat-header">
+                <div class="brand brand-compact">
+                    <div class="brand-icon" aria-hidden="true">💬</div>
+                    <h1 class="brand-title">HushBox</h1>
+                </div>
+                <p class="chat-status">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    Connected to Stranger
+                </p>
+                <p id="online-count" style="margin-top:8px;color:#9ca3af;font-size:12px;">
+    0 users online
+</p>
+            </div>
+
+            <div class="chat-messages" id="messages"></div>
+
+            <div class="chat-footer">
+                <div class="chat-input-row">
+                    <input type="text" id="message-input" placeholder="Type a message..." autocomplete="off">
+                    <button type="button" class="btn btn-primary btn-send" id="send-btn">Send</button>
+                </div>
+                
+<div id="typing-indicator"
+     style="height:20px;color:#9ca3af;font-size:12px;padding:6px 0;">
+</div>
+
+                <div class="chat-actions">
+                    <button type="button" class="btn btn-secondary" id="next-btn">Next Stranger</button>
+                    <button type="button" class="btn btn-danger" id="disconnect-btn">Disconnect</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const SEARCH_DELAY = 3000;
+
+        const screens = {
+            homepage: document.getElementById('homepage'),
+            searching: document.getElementById('searching'),
+            chat: document.getElementById('chat')
+        };
+
+        const container = document.getElementById('container');
+        const messagesEl = document.getElementById('messages');
+        const messageInput = document.getElementById('message-input');
+
+        let searchTimer = null;
+        let waitSeconds = 0;
+let waitInterval = null;
+
+        function showScreen(name) {
+            Object.values(screens).forEach(function (el) {
+                el.classList.add('hidden');
+            });
+            screens[name].classList.remove('hidden');
+            container.classList.toggle('is-chat', name === 'chat');
+        }
+
+        function clearSearchTimer() {
+            if (searchTimer) {
+                clearTimeout(searchTimer);
+                searchTimer = null;
+            }
+        }
+
+        function createMessage(sender, text, type) {
+            const el = document.createElement('div');
+            el.className = 'message message-' + type;
+
+            const senderEl = document.createElement('span');
+            senderEl.className = 'message-sender';
+            senderEl.textContent = sender;
+
+            const textEl = document.createElement('span');
+            textEl.textContent = text;
+
+            el.appendChild(senderEl);
+            el.appendChild(textEl);
+            return el;
+        }
+
+        function resetMessages() {
+            messagesEl.innerHTML = '';
+            messagesEl.appendChild(createMessage('Stranger', 'Hello', 'stranger'));
+        }
+
+        function goHome() {
+            clearSearchTimer();
+            showScreen('homepage');
+        }
+
+function startSearch() {
+    const interests = document.getElementById("interests").value;
+
+    console.log("Interests:", interests);
+
+    socket.emit("interests", interests);
+
+    clearSearchTimer();
+
+    showScreen('searching');
+
+    waitSeconds = 0;
+
+    clearInterval(waitInterval);
+
+    waitInterval = setInterval(() => {
+        waitSeconds++;
+
+        document.querySelector(".searching-text").textContent =
+            "Searching for Stranger... " + waitSeconds + "s";
+    }, 1000);
+}
+
+
+
+function openChat() {
+    clearInterval(waitInterval);
+
+    showScreen('chat');
+
+    resetMessages();
+
+    messageInput.value = '';
+
+    messageInput.focus();
+}
+
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text) return;
+
+            messagesEl.appendChild(createMessage('You', text, 'you'));
+            socket.emit("message", text);
+            messageInput.value = '';
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
+
+        document.getElementById('start-btn').addEventListener('click', startSearch);
+        document.getElementById('cancel-btn').addEventListener('click', goHome);
+document.getElementById('disconnect-btn').addEventListener('click', () => {
+
+    socket.emit("disconnect-chat");
+
+    messagesEl.innerHTML = '';
+
+    goHome();
+});
+
+document.getElementById('next-btn').addEventListener('click', () => {
+    console.log("NEXT BUTTON CLICKED");
+    socket.emit("next");
+});
+
+messageInput.addEventListener('input', () => {
+    socket.emit("typing");
+});
+
+        messageInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+</script>
+
+<script src="/socket.io/socket.io.js"></script>
+
+<script>
+const socket = io();
+
+console.log("Socket code loaded");
+
+socket.on("connect", function () {
+    console.log("Connected:", socket.id);
+});
+
+socket.on("message", (message) => {
+    messagesEl.appendChild(
+        createMessage("Stranger", message, "stranger")
+    );
+
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+});
+
+socket.on("matched", (commonInterests) => {
+    messagesEl.innerHTML = '';
+
+    showScreen('chat');
+
+    messagesEl.appendChild(
+        createMessage(
+            "System",
+            "Matched with a stranger. Common interests: " +
+            commonInterests.join(", "),
+            "stranger"
+        )
+    );
+
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+
+    console.log(
+        "Matched with Stranger:",
+        commonInterests.join(", ")
+    );
+});
+
+socket.on("partner-left", () => {
+
+    messagesEl.appendChild(
+        createMessage(
+            "System",
+            "Stranger disconnected. Finding new stranger...",
+            "stranger"
+        )
+    );
+
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+
+    console.log("Stranger disconnected");
+});
+socket.on("typing", () => {
+
+    const el = document.getElementById("typing-indicator");
+
+    el.textContent = "Stranger is typing...";
+
+    clearTimeout(window.typingTimeout);
+
+    window.typingTimeout = setTimeout(() => {
+        el.textContent = "";
+    }, 1500);
+});
+socket.on("online-count", (count) => {
+
+    console.log("ONLINE USERS:", count);
+
+    const el = document.getElementById("online-count");
+
+    if (el) {
+        el.textContent = count + " users online";
+    }
+});</script>
+
+</body>
+</html>
+
